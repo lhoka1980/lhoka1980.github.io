@@ -485,6 +485,23 @@ details.sec:nth-of-type(8) .sn{background:linear-gradient(135deg,#B08B4E,#C4A266
 .lk-al-btn{flex:none;border:none;background:var(--accent);color:#FFF9EC;border-radius:99px;padding:10px 16px;font-size:13px;font-weight:700;font-family:inherit;letter-spacing:1px;cursor:pointer}
 .lk-al-btn:active{transform:scale(.97)}
 .lc-flip{text-align:center;font-size:11.5px;color:var(--sub);margin-top:9px;cursor:pointer;text-decoration:underline dotted;-webkit-text-decoration-style:dotted}
+/* ===== 吉方导航 · 全屏大箭头（2026-12-01） ===== */
+.nav-ov{position:fixed;inset:0;background:#2E2820;color:#F3ECDD;z-index:80;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;box-sizing:border-box}
+.nav-ov.show{display:flex}
+.nav-close{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;border:none;background:rgba(243,236,221,.12);color:#F3ECDD;border-radius:999px;padding:9px 18px;font-size:13.5px;font-weight:700;font-family:inherit;cursor:pointer}
+.nav-title{font-family:var(--serif);font-weight:900;font-size:17px;letter-spacing:4px;color:#C9A05A;margin-bottom:22px}
+.nav-ring{position:relative;width:min(72vw,290px);height:min(72vw,290px);border-radius:50%;box-shadow:inset 0 0 0 2px rgba(201,160,90,.35);margin-bottom:26px}
+.nav-ring::before{content:'';position:absolute;inset:14px;border-radius:50%;border:1.5px dashed rgba(201,160,90,.3)}
+.nav-arrow{position:absolute;inset:0;will-change:transform;display:flex;justify-content:center}
+.nav-arrow i{display:block;width:0;height:0;border-left:24px solid transparent;border-right:24px solid transparent;border-top:54px solid #C9A05A;margin-top:12px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.nav-arrow.ok i{border-top-color:#7FA98C}
+.nav-dir{font-family:var(--serif);font-size:32px;font-weight:900;letter-spacing:6px;color:#C9A05A}
+.nav-state{font-size:14.5px;color:rgba(243,236,221,.85);margin-top:12px;min-height:1.6em;line-height:1.6}
+.nav-state b{color:#7FA98C;font-weight:800}
+.nav-note{font-size:11.5px;color:rgba(243,236,221,.5);margin-top:26px;letter-spacing:1px}
+/* ===== 时辰起卦 · 梅花心易（2026-12-01） ===== */
+.mh-time{font-family:var(--serif);font-weight:900;font-size:21px;letter-spacing:2px;text-align:center;color:var(--accent);margin:14px 0 4px}
+.mh-sub{text-align:center;font-size:12px;color:var(--sub);margin-bottom:10px}
 /* ===== 摇钱问卦 · 六爻 ===== */
 .coin-banner{height:104px;border-radius:16px;background:linear-gradient(165deg,#332818,#55402a 60%,#3a2c1a);display:flex;align-items:center;justify-content:center;gap:20px;margin-bottom:12px;position:relative;overflow:hidden}
 .coin-banner::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 50% 36%,rgba(255,215,140,.25),transparent 62%)}
@@ -535,6 +552,7 @@ details.sec:nth-of-type(8) .sn{background:linear-gradient(135deg,#B08B4E,#C4A266
 .coin-rec .cr i.tag{font-style:normal;color:var(--accent);font-weight:700}
 /* 摇钱卦象解读区 */
 .coin-h2row{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.coin-opts{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 .snd-btn{flex:none;border:1.5px solid var(--line);background:#FFFDF7;color:var(--ink);border-radius:99px;padding:6px 13px;font-size:12.5px;font-weight:700;font-family:inherit;cursor:pointer;letter-spacing:1px}
 .snd-btn:active{transform:scale(.96)}
 .cj-struct{margin-top:12px;background:#F6EFE1;border-radius:14px;padding:11px 13px;font-size:13.5px;line-height:1.9;color:var(--ink)}
@@ -677,7 +695,14 @@ details.sec:nth-of-type(8) .sn{background:linear-gradient(135deg,#B08B4E,#C4A266
           <input id="wenText" maxlength="30" placeholder="如：搬家 / 签合同 / 谈生意" enterkeyhint="send" onkeydown="if(event.key==='Enter')castWen()">
           <button class="btn" id="wenBtn" onclick="castWen()">起 卦</button>
         </div>
+        <input type="text" id="wenFor" maxlength="12" placeholder="替谁问（可不填，如：王阿姨）" style="margin-top:10px">
         <div id="wenResult" class="hidden"></div>
+      </div>
+      <div class="card" id="mhEntryCard">
+        <div class="mh-time" style="margin-top:0" id="mhPrev">⏱</div>
+        <h2>⏱ 时辰起卦 · 梅花心易</h2>
+        <div class="sub">不问不摇，以当下年月日时的数起卦（邵雍《梅花易数》年月日时诀）——一个时辰一卦，时辰一换卦象自变，古人所谓「天时之卦」</div>
+        <button class="btn" style="margin-top:14px" onclick="goPage('pageMh')">起 此 时 之 卦</button>
       </div>
       <div class="card" id="coinEntryCard">
         <div class="coin-banner">
@@ -702,21 +727,38 @@ details.sec:nth-of-type(8) .sn{background:linear-gradient(135deg,#B08B4E,#C4A266
           <div class="cb-coin"><b>乾</b><b>通</b><b>隆</b><b>宝</b><i></i></div>
           <div class="cb-coin"><b>乾</b><b>通</b><b>隆</b><b>宝</b><i></i></div>
         </div>
-        <div class="coin-h2row"><h2>🪙 三枚铜钱 · 六摇成卦</h2><button class="snd-btn" id="coinSndBtn" onclick="coinSndToggle()">🔔 声效开</button></div>
-        <div class="sub">心中默念所问之事，按下「摇卦」——三枚铜钱连摇六摇（约五秒），一背少阳、二背少阴、三背老阳动、三字老阴动；六爻装毕成卦，动爻反变为变卦。</div>
+        <div class="coin-h2row"><h2>🪙 三枚铜钱 · 六摇成卦</h2></div>
+        <div class="coin-opts"><button class="snd-btn" id="coinShkBtn" onclick="coinShakeToggle()">📳 体感开</button><button class="snd-btn" id="coinSndBtn" onclick="coinSndToggle()">🔔 声效开</button></div>
+        <div class="sub">心中默念所问之事，按下「摇卦」或<b>摇一摇手机</b>——三枚铜钱连摇六摇（约五秒），一背少阳、二背少阴、三背老阳动、三字老阴动；六爻装毕成卦，动爻反变为变卦。</div>
         <div class="coin-stage" id="coinStage">
           <div class="coin"><b>乾</b><b>通</b><b>隆</b><b>宝</b><i></i><span class="mk m1"></span><span class="mk m2"></span></div>
           <div class="coin"><b>乾</b><b>通</b><b>隆</b><b>宝</b><i></i><span class="mk m1"></span><span class="mk m2"></span></div>
           <div class="coin"><b>乾</b><b>通</b><b>隆</b><b>宝</b><i></i><span class="mk m1"></span><span class="mk m2"></span></div>
         </div>
-        <div class="coin-call" id="coinCall">默念所问之事，按下「摇卦」，约五秒成卦</div>
+        <div class="coin-call" id="coinCall">默念所问之事，按下「摇卦」或摇一摇手机，约五秒成卦</div>
         <div class="coin-rec" id="coinRec"></div>
         <div class="wen-row" style="margin-top:12px">
           <input id="coinQ" maxlength="30" placeholder="要问的事（可不填，如：跳槽 / 搬家）" onkeydown="if(event.key==='Enter')coinToss()">
           <button class="btn" id="coinBtn" onclick="coinToss()">摇 卦</button>
         </div>
+        <input type="text" id="coinFor" maxlength="12" placeholder="替谁问（可不填，如：王阿姨）" style="margin-top:10px">
         <div id="coinResult" class="hidden"></div>
         <div style="text-align:center;margin-top:10px"><span class="linkline hidden" id="coinAgain" onclick="coinReset()">再问一卦 ↻</span></div>
+      </div>
+   </div>
+  </div>
+</div>
+<div id="pageMh" class="page hidden">
+  <div class="navtop"><button class="backbtn" onclick="goPage('pageWen')">‹</button><span class="nt-title">时辰起卦</span><span class="nt-sp"></span></div>
+  <div class="col1">
+   <div>
+      <div class="card" id="mhCard">
+        <h2>⏱ 时辰起卦 · 梅花心易</h2>
+        <div class="sub">邵雍年月日时诀：农历年支数＋月数＋日数除八为上卦，加时支数除八为下卦，总数除六取动爻。进页自动起卦——一个时辰（两小时）内卦象相同，是本法本义，时辰一换卦自变</div>
+        <div class="mh-time" id="mhTime">——</div>
+        <div class="mh-sub" id="mhMeta">——</div>
+        <div id="mhBody"></div>
+        <div class="wen-note">天时之卦 · 应时而变 · 民俗演算仅供娱乐参考</div>
       </div>
    </div>
   </div>
@@ -1206,7 +1248,8 @@ function lkRender(){
   +'<button class="lk-cbtn" id="lcBtn" onclick="lcStartSensor()">🧭 开启自动跟随</button>'
   +'<div class="lc-flip" id="lcFlip" style="display:none" onclick="lcFlipToggle()">方向与自带指南针相反？点此校正</div>';
  $("lkBody").innerHTML=hlHead
-  +'<div class="card lk-hero">'+compass+'<div class="lk-dir">'+L.dir+'</div><div class="lk-sub">今日吉方 · 指针走到「吉」字下方，吉方就在你面前</div></div>'
+  +'<div class="card lk-hero">'+compass+'<div class="lk-dir">'+L.dir+'</div><div class="lk-sub">今日吉方 · 指针走到「吉」字下方，吉方就在你面前</div>'
+  +'<button class="lk-al-btn" style="display:block;margin:14px auto 0;padding:12px 26px" onclick="navOpen()">➤ 吉方导航 · 全屏大箭头</button></div>'
  +'<div class="card"><h2 style="margin-bottom:8px">💰 财神方位</h2><div class="lk-big">'+L.cai+'</div><div class="lk-note">今日求财、谈生意，宜面朝此方落座</div></div>'
  +'<div class="card"><h2 style="margin-bottom:8px">⏳ 今日吉时</h2><div class="lk-hours">'+jiShi().map(h=>'<span class="lk-h"><b>'+h.zhi+'时</b><small>'+h.range+'</small><i>'+h.god+'</i></span>').join("")+'</div><div class="lk-note">黄道六吉时 · 择要事、订约定闹钟可作参考</div></div>'
  +'<div class="card"><h2 style="margin-bottom:8px">🎨 今日吉色</h2><div class="lk-colorrow"><span class="lk-swatch"></span><div><b class="lk-big" style="font-size:19px">'+L.color+'</b><div class="lk-note">'+(window.CUR_LUCK&&window.CUR_LUCK[0]===L.color?"已换作全App底色 · 顺色而行":"今日宜着此色、用此色")+'</div></div></div></div>'
@@ -1232,6 +1275,7 @@ function lcPaint(h){
  if(ji)ji.classList.toggle('hit',ad<=4);
  if(ad<=4)read.innerHTML='<b>✓ 正对吉方</b> · 心诚则灵';
  else read.innerHTML='朝向 '+facing+' · 吉方'+(d>0?'在右手边，向右转 ':'在左手边，向左转 ')+ad+'°';
+ if(window.LC_NAV)navPaint(h); /* 导航模式同步驱动全屏大箭头 */
 }
 function lcInitDrag(){
  var w=document.getElementById('lcWrap');if(!w||w.dataset.drag)return;
@@ -1252,7 +1296,8 @@ function lcStartSensor(){
   else h=lcVecHeading(e.alpha,e.beta,e.gamma);
   if(h==null||isNaN(h))return;
   if(e.type==='deviceorientationabsolute')window.LC_ABS_SEEN=true;
-  window.LC_RAW=h;window.LC_SENSOR=true;
+  h=lcFix(h); /* iOS反相+手动镜像补偿须在平滑前做（v2.16.3防抖时曾遗漏，此处恢复） */
+  window.LC_RAW=h;window.LC_SENSOR=true;window.LC_HASDATA=true;
   var f=document.getElementById('lcFlip');if(f)f.style.display='';
   var b=document.getElementById('lcBtn');if(b)b.style.display='none';
   /* 平稳显示：圆形低通滤波（平滑跟手不抖）+ 整数度步进（静止纹丝不动）+ rAF节流（每帧最多画一次） */
@@ -1331,10 +1376,42 @@ function lcFlipToggle(){
  if(el)el.textContent=window.LC_FLIP?'✓ 已校正 · 与自带指南针对齐（再点可恢复）':'方向与自带指南针相反？点此校正';
  if(window.LC_RAW!=null)lcPaint(lcFix(window.LC_RAW));
 }
-function lcDragHint(){
+ function lcDragHint(){
  var btn=document.getElementById('lcBtn'),read=document.getElementById('lcRead');
  if(btn)btn.style.display='none';
  if(read&&!window.LC_SENSOR)read.textContent='此设备不支持指南针 · 手指拖动罗盘，把「吉」字转到针下';
+}
+/* ===== 吉方导航 · 全屏大箭头（2026-12-01）：复用罗盘传感器流，进即自动跟随 ===== */
+function navOpen(){
+ window.LC_NAV=true;
+ var ov=$("navOv");if(ov)ov.classList.add("show");
+ if(window.LC_HEADING!=null)navPaint(window.LC_HEADING);
+ else navIdle();
+}
+function navIdle(){
+ var st=$("navState");
+ if(st&&!window.LC_HASDATA)st.textContent=window.LC_SENSOR?'等待指南针数据…':'指南针未就绪 · 可回罗盘页拖动演示，或稍候片刻';
+}
+function navClose(){
+ window.LC_NAV=false;
+ var ov=$("navOv");if(ov)ov.classList.remove("show");
+}
+function navPaint(h){ /* 箭头转角=吉方方位-当前朝向，屏幕上方即手机前方 */
+ if(!window.LC_NAV)return;
+ var arr=$("navArrow"),st=$("navState"),d2=$("navDir");
+ if(!arr)return;
+ var b=window.LC_BEARING||0;
+ var rel=((b-h+540)%360)-180;
+ arr.style.transform='rotate('+rel+'deg)';
+ var DIR8=[["北",0],["东北",45],["东",90],["东南",135],["南",180],["西南",225],["西",270],["西北",315]];
+ var nm=DIR8[Math.round((((b%360)+360)%360)/45)%8][0];
+ if(d2)d2.textContent='今日吉方 · '+nm;
+ var ad=Math.abs(Math.round(rel));
+ if(st){
+  if(!window.LC_HASDATA){st.textContent=window.LC_SENSOR?'等待指南针数据…':'指南针未就绪 · 手指左右拖动罗盘也可体验';st.classList.remove('ok');arr.classList.remove('ok');}
+  else if(ad<=5){st.innerHTML='<b>✓ 面朝吉方</b> · 心诚则灵';st.classList.add('ok');arr.classList.add('ok');}
+  else{st.classList.remove('ok');arr.classList.remove('ok');st.innerHTML='吉方在'+(rel>0?'右手边，向右转':'左手边，向左转')+'约 '+ad+'°';}
+ }
 }
 </script>
 
@@ -2179,12 +2256,14 @@ function castWen(){
  const tipHtml=found?`<div class="wen-tip"><b>${found[1]}</b>：${found[2][lv-1]}</div>`:"";
  const guaci=GUACI[n-1]||"（卦辞整理中）";
  const safe=txt.replace(/</g,"&lt;");
+ const forName=($("wenFor").value||"").trim().replace(/</g,"&lt;");
+ const qLine=forName?('<b>'+forName+'</b> · 代问「'+safe+'」'):('问「'+safe+'」');
  $("wenResult").innerHTML=`
   <div class="wen-head">
    <div class="gua gua-big" style="margin-top:16px">${yaoHtml}</div>
    <div>
     <div style="font-size:19px;font-weight:700;letter-spacing:2px">${gname([up,lo])}</div>
-    <div style="font-size:12px;color:var(--sub);margin-top:4px">问「${safe}」</div>
+    <div style="font-size:12px;color:var(--sub);margin-top:4px">${qLine}</div>
     <div style="margin-top:8px"><span class="wen-badge lv${lv}">${WEN_LV_TXT[lv][0]}</span></div>
    </div>
   </div>
@@ -2259,6 +2338,39 @@ function coinSndToggle(){
  var b=$("coinSndBtn");if(b){b.textContent=SND.on?'🔔 声效开':'🔕 声效关';}
  if(SND.on){sndInit();sndClink(0,2100);}
 }
+/* ===== 摇卦体感版（2026-12-01）：摇一摇手机=一键成卦，零点击；iOS首次触摸补授权 ===== */
+var SHK={on:true,last:0};
+try{SHK.on=localStorage.getItem('ys_coinShake')!=='0';}catch(e){}
+function coinShakeToggle(){
+ SHK.on=!SHK.on;
+ try{localStorage.setItem('ys_coinShake',SHK.on?'1':'0');}catch(e){}
+ var b=$("coinShkBtn");if(b)b.textContent=SHK.on?'📳 体感开':'📳 体感关';
+ if(SHK.on)initShake();
+}
+function initShake(){ /* devicemotion检测摇晃：合加速度突变超阈值触发coinToss；busy期间与成卦后自动忽略 */
+ if(!SHK.on||window.SHK_BOUND)return;
+ window.SHK_BOUND=true;
+ window.addEventListener('devicemotion',function(e){
+  if(!SHK.on||COIN.busy||COIN.lines.length>=6)return;
+  var a=e.accelerationIncludingGravity;if(!a||a.x==null)return;
+  var mag=Math.abs(a.x)+Math.abs(a.y)+Math.abs(a.z);
+  var pre=window.SHK_PRE;
+  window.SHK_PRE=mag;
+  if(pre!=null&&Math.abs(mag-pre)>16){
+   var n=Date.now();
+   if(n-SHK.last>1200){SHK.last=n;coinToss();}
+  }
+ });
+ /* iOS13+须由用户手势授权运动传感器：进过摇钱页后，任意触摸屏幕一次即补授权 */
+ if(window.DeviceMotionEvent&&typeof DeviceMotionEvent.requestPermission==='function'&&!window.SHK_TAP){
+  window.SHK_TAP=true;
+  document.addEventListener('pointerdown',function shkTap(){
+   DeviceMotionEvent.requestPermission().then(function(s){
+    if(s==='granted')document.removeEventListener('pointerdown',shkTap,true);
+   }).catch(function(){});
+  },true);
+ }
+}
 function wxRel(t,y){ /* 体卦t对我方、用卦y对外事：五行生克断吉凶趋势 */
  if(t===y)return["比和","两卦同气，内外相助，事易有成"];
  const sheng={"木":"火","火":"土","土":"金","金":"水","水":"木"},ke={"木":"土","土":"水","水":"火","火":"金","金":"木"};
@@ -2330,6 +2442,8 @@ function coinFinish(){
  var movers=COIN.lines.map((l,i)=>l.moving?i:-1).filter(i=>i>=0);
  var yaoHtml=bits.map((b,i)=>`<div class="yao ${b?'yang':'yin'}${COIN.lines[i].moving?' moving':''}"></div>`).join("");
  var q=($("coinQ").value||"").trim().replace(/</g,"&lt;");
+ var forName=($("coinFor").value||"").trim().replace(/</g,"&lt;");
+ var qLine=forName?('<b>'+forName+'</b> · 代问'+(q?("「"+q+"」"):"")):(q?("问「"+q+"」"):"心之所问，卦自知之");
  var found=q?WEN_TIPS.find(t=>t[0].test(q)):null;
  var tipHtml=found?`<div class="wen-tip"><b>${found[1]}</b>：${found[2][lv-1]}</div>`:"";
  var mnames=movers.map(i=>yaoName(i,COIN.lines[i].yang)).join("、");
@@ -2356,7 +2470,7 @@ function coinFinish(){
    <div class="gua gua-big" style="margin-top:16px">${yaoHtml}</div>
    <div>
     <div style="font-size:19px;font-weight:700;letter-spacing:2px">${gname([up,lo])}</div>
-    <div style="font-size:12px;color:var(--sub);margin-top:4px">${q?("问「"+q+"」"):"心之所问，卦自知之"}</div>
+    <div style="font-size:12px;color:var(--sub);margin-top:4px">${qLine}</div>
     <div style="margin-top:8px"><span class="wen-badge lv${lv}">${WEN_LV_TXT[lv][0]}</span></div>
    </div>
   </div>
@@ -2367,7 +2481,7 @@ function coinFinish(){
   <div class="cj-xiang">《周易·大象传》曰：${HEX_XIANG[n-1]}。</div>
   <div class="cj-list"><div class="cj-t">六爻逐解 · 自下而上</div>${cjRows}</div>
   ${tipHtml}
-  <div class="wen-note">三枚铜钱随机成卦 · 六爻纳甲古法 · 民俗演算仅供娱乐参考</div>`;
+  <div class="wen-note">${forName?("代问之法：卦应"+forName+"之事 · "):""}三枚铜钱随机成卦 · 六爻纳甲古法 · 民俗演算仅供娱乐参考</div>`;
  $("coinResult").classList.remove("hidden");
  $("coinBtn").classList.add("hidden");
  $("coinAgain").classList.remove("hidden");
@@ -2383,9 +2497,59 @@ function coinReset(){
  $("coinBtn").classList.remove("hidden");
  $("coinBtn").disabled=false;$("coinBtn").style.opacity='';$("coinBtn").textContent='摇 卦';
  $("coinAgain").classList.add("hidden");
- $("coinCall").textContent="默念所问之事，按下「摇卦」，约五秒成卦";
+ $("coinCall").textContent="默念所问之事，按下「摇卦」或摇一摇手机，约五秒成卦";
  document.querySelectorAll('#coinStage .coin').forEach(c=>c.classList.remove('is-back'));
  window.scrollTo({top:0,behavior:"smooth"});
+}
+/* ===== 时辰起卦 · 梅花心易（2026-12-01）：邵雍年月日时诀，进页自动起卦 ===== */
+function mhCast(){
+ var t=new Date();
+ var sl=window.solarlunar?window.solarlunar.solar2lunar(t.getFullYear(),t.getMonth()+1,t.getDate()):null;
+ var body=$("mhBody");if(!body)return;
+ if(!sl||typeof sl.lMonth!=="number"){body.innerHTML='<div class="sub" style="text-align:center">历法加载中，请稍候重进</div>';return;}
+ var yZhi="子丑寅卯辰巳午未申酉戌亥".indexOf(String(sl.gzYear).slice(-1))+1; /* 农历年支序 子=1 丑=2…亥=12 */
+ var mN=Math.abs(sl.lMonth),dN=sl.lDay;
+ var hZhi=Math.floor(((t.getHours()+1)%24)/2)+1; /* 时支序：23/0时子=1，1-2时丑=2…21-22时亥=12 */
+ var sUp=(yZhi+mN+dN)%8;if(!sUp)sUp=8;
+ var sLo=(yZhi+mN+dN+hZhi)%8;if(!sLo)sLo=8;
+ var mv=(yZhi+mN+dN+hZhi)%6;
+ var ZHI="子丑寅卯辰巳午未申酉戌亥";
+ $("mhTime").textContent=sl.gzYear+"年 "+sl.monthCn+(sl.isLeap?"（闰）":"")+sl.dayCn+" "+ZHI[hZhi-1]+"时";
+ $("mhMeta").textContent="年"+yZhi+"＋月"+mN+"＋日"+dN+"＝上卦 · 加时"+hZhi+"＝下卦 · 总数除六动在第"+["一","二","三","四","五","六"][mv]+"爻";
+ mhRender(sUp-1,sLo-1,mv);
+}
+function mhRender(up,lo,mv){ /* 渲染与摇钱/问事同一套卦象引擎：卦辞·大象·动爻·变卦·体用 */
+ var bits=TRIG_BITS[lo].concat(TRIG_BITS[up]);
+ var vb=bits.slice();vb[mv]=vb[mv]?0:1;
+ var tri=a=>TRIG_BITS.findIndex(t=>t[0]===a[0]&&t[1]===a[1]&&t[2]===a[2]);
+ var vlo=tri(vb.slice(0,3)),vup=tri(vb.slice(3));
+ var n=HEX_TABLE[up][lo],vn=HEX_TABLE[vup][vlo];
+ var gname=p=>p[0]===p[1]?TRIG_NAME[p[0]]+"为"+TRIG_IMG[p[1]]:TRIG_IMG[p[0]]+TRIG_IMG[p[1]]+HEX_NAMES[HEX_TABLE[p[0]][p[1]]-1];
+ var lv=GUALV[n-1];
+ var yaoHtml=bits.map((b,i)=>`<div class="yao ${b?'yang':'yin'}${i===mv?' moving':''}"></div>`).join("");
+ var yong=mv<3?lo:up,ti=(yong===lo?up:lo);
+ var rel=wxRel(WXX[ti],WXX[yong]);
+ var structTxt='上'+TRIG_NAME[up]+'下'+TRIG_NAME[lo]+'——'+TXIANG[up]+'，居外；'+TXIANG[lo]+'，居内。体卦'+TRIG_NAME[ti]+'（'+WXX[ti]+'，为我）对用卦'+TRIG_NAME[yong]+'（'+WXX[yong]+'，为事）——<b>'+rel[0]+'</b>：'+rel[1]+'。';
+ $("mhBody").innerHTML=`
+  <div class="wen-head">
+   <div class="gua gua-big" style="margin-top:16px">${yaoHtml}</div>
+   <div>
+    <div style="font-size:19px;font-weight:700;letter-spacing:2px">${gname([up,lo])}</div>
+    <div style="font-size:12px;color:var(--sub);margin-top:4px">此时之卦 · 天时所致</div>
+    <div style="margin-top:8px"><span class="wen-badge lv${lv}">${WEN_LV_TXT[lv][0]}</span></div>
+   </div>
+  </div>
+  <div class="wen-guaci">${GUACI[n-1]}<span class="src">—— 《周易》卦辞原文 · 第${n}卦</span></div>
+  <div class="wen-bai">${XIANG_BAIHUA[n-1]}。</div>
+  <div class="wen-yao">动在${["初","二","三","四","五","上"][mv]}爻——${WEN_YAOJIE[mv]}；动而变为「${gname([vup,vlo])}」。</div>
+  <div class="cj-struct"><b>卦象拆解</b>：${structTxt}</div>
+  <div class="cj-xiang">《周易·大象传》曰：${HEX_XIANG[n-1]}。</div>`;
+}
+function mhPrevTime(){ /* 问事页入口卡的时辰预告 */
+ var el=$("mhPrev");if(!el)return;
+ var t=new Date(),ZHI="子丑寅卯辰巳午未申酉戌亥";
+ var hZhi=Math.floor(((t.getHours()+1)%24)/2);
+ el.textContent="此刻"+ZHI[hZhi]+"时 · 一卦待起";
 }
 /* ============ 缘分合盘 · 两人一卦 ============ */
 window.HE_MODE=0;
@@ -3097,7 +3261,9 @@ function goPage(id){
   document.getElementById(id).classList.remove('hidden');
   window.scrollTo(0,0);
   if(id==='pageYuan')yuanInit();
-  if(id==='pageCoin')coinIntro();
+  if(id==='pageCoin'){coinIntro();initShake();mhPrevTime();}
+  if(id==='pageMh')mhCast();
+  if(id==='pageWen')mhPrevTime();
   /* 进入页面时唤醒卡片动画（隐藏页里的autoplay可能不触发） */
   var vs=document.getElementById(id).querySelectorAll('video');
   for(var i=0;i<vs.length;i++){if(vs[i].paused)vs[i].play().catch(function(){});}
@@ -3158,5 +3324,13 @@ function yuanInit(){
  ph.addEventListener("touchend",function(e){if(sx==null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>40)yuanGo(YUAN_CUR+(dx<0?1:-1));sx=null;},{passive:true});
 }
 </script>
+<div class="nav-ov" id="navOv">
+  <button class="nav-close" onclick="navClose()">收 起</button>
+  <div class="nav-title">吉方导航</div>
+  <div class="nav-ring"><div class="nav-arrow" id="navArrow"><i></i></div></div>
+  <div class="nav-dir" id="navDir">——</div>
+  <div class="nav-state" id="navState">等待指南针数据…</div>
+  <div class="nav-note">手机平举，箭头所指即今日吉方 · 面朝吉方箭头转绿</div>
+</div>
 </body>
 </html>
