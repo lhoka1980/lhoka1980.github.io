@@ -177,6 +177,11 @@ select:focus,input[type="text"]:focus{outline:2px solid var(--accent);outline-of
 /* ---- 卡片动画（2026-10-26） ---- */
 .vid-banner{display:block;width:calc(100% + 36px);margin:-20px -18px 12px;aspect-ratio:16/9;object-fit:cover;border-radius:20px 20px 0 0;background:#FDFAF1}
 .vid-full{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:18px;background:#FDFAF1;margin-bottom:12px;filter:sepia(.18) saturate(.8)}
+/* 视频加载失败/低电量禁播时的占位：古铜底金字浮动，有动画感不空白 */
+.vid-ph{display:none;align-items:center;justify-content:center;width:calc(100% + 36px);margin:-20px -18px 12px;aspect-ratio:16/9;border-radius:20px 20px 0 0;background:linear-gradient(165deg,#3A2E20,#55402A 60%,#3A2C1A);overflow:hidden}
+.vid-ph-full{width:100%;margin:0 0 12px;aspect-ratio:1/1;border-radius:18px}
+.vid-ph span{font-family:var(--serif);font-size:52px;font-weight:900;color:#C9A05A;letter-spacing:8px;text-indent:8px;text-shadow:0 3px 16px rgba(0,0,0,.45);animation:phFloat 2.6s ease-in-out infinite}
+@keyframes phFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-11px)}}
 .qt-row{display:flex;justify-content:center}
 .qiantong{position:relative;width:96px;height:112px;margin-top:30px;background:linear-gradient(180deg,#3A2E20,#1F1810);border-radius:12px 12px 16px 16px;box-shadow:0 10px 22px rgba(58,50,38,.35);transform-origin:50% 92%}
 .qiantong::before{content:'';position:absolute;left:6px;right:6px;top:10px;height:4px;background:rgba(255,255,255,.14);border-radius:2px}
@@ -3256,6 +3261,32 @@ xpBind();</script>
  vid.addEventListener("loadeddata",tryPlay,{once:true});
  setTimeout(tryPlay,400);
 })();
+/* ===== 装饰视频双保险（v2.17.1）===== */
+/* 保险1·加载失败/超时：隐藏空白视频，显示古铜金字 CSS 动画占位（有动画感、无大白块） */
+function vidGuard(v,word){
+ if(!v||v.dataset.guard)return;v.dataset.guard='1';
+ var ph=document.createElement('div');
+ ph.className='vid-ph'+(v.classList.contains('vid-full')?' vid-ph-full':'');
+ ph.innerHTML='<span>'+word+'</span>';
+ v.parentNode.insertBefore(ph,v);
+ v.addEventListener('playing',function(){ph.style.display='none';v.style.display='';});
+ v.addEventListener('error',function(){v.style.display='none';ph.style.display='flex';});
+ setTimeout(function(){
+  if(v.readyState<2){v.style.display='none';ph.style.display='flex';}
+  else{ph.style.display='none';}
+ },4000);
+}
+/* 保险2·低电量模式：iOS禁autoplay但视频已加载——任意触摸屏幕即以手势补播 */
+function vidWake(){
+ document.querySelectorAll('video.vid-banner,video.vid-full').forEach(function(v){
+  if(v.paused&&v.readyState>=2){try{v.play();}catch(e){}}
+ });
+}
+document.addEventListener('pointerdown',vidWake,true);
+document.addEventListener('touchstart',vidWake,{passive:true,capture:true});
+vidGuard(document.querySelector('video.vid-banner'),'問');
+vidGuard(document.getElementById('qianVid'),'籤');
+vidGuard(document.querySelector('video.vid-full:not(#qianVid)'),'相');
 function goPage(id){
   document.querySelectorAll('.page').forEach(function(p){p.classList.add('hidden');});
   document.getElementById(id).classList.remove('hidden');
