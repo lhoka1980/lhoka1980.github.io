@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>乾山 · 屋里怎么找（动画解说）</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#F3ECDD;color:#3A3226;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;padding:16px 14px calc(20px + env(safe-area-inset-bottom));display:flex;justify-content:center}
+.wrap{width:100%;max-width:640px}
+header{font-family:Georgia,'Nimbus Roman','Songti SC','SimSun',serif;font-weight:900;font-size:24px;letter-spacing:3px;text-align:center;margin:6px 0 2px}
+header sub{display:block;font-family:-apple-system,'PingFang SC',sans-serif;font-weight:600;font-size:12.5px;letter-spacing:1px;color:#8B7E66;margin-top:6px}
+.sum{background:#FFFDF7;border:1px solid #E4D9C2;border-radius:14px;padding:11px 14px;font-size:13px;line-height:1.8;color:#5A5142;margin:12px 0;text-align:center}
+.sum b{color:#B3432B}
+.sceneCard{background:#FFFDF7;border:1px solid #E4D9C2;border-radius:18px;padding:14px;position:relative;box-shadow:0 4px 16px rgba(58,50,38,.08)}
+.scene{position:relative}
+.scene svg{display:block;width:100%;height:auto}
+.tag{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#3A2E20;color:#C9A05A;font-family:Georgia,'Songti SC',serif;font-weight:900;font-size:14px;letter-spacing:2px;padding:7px 16px;border-radius:999px;white-space:nowrap;opacity:0;transition:opacity .5s;pointer-events:none;box-shadow:0 3px 10px rgba(0,0,0,.25)}
+.tag.show{opacity:1}
+/* ===== SVG 元素状态动画 ===== */
+#pMove{transition:transform 1.5s cubic-bezier(.45,0,.2,1)}
+.scene.s0 #pMove{transform:translate(210px,352px)}
+.scene.s1 #pMove,.scene.s2 #pMove,.scene.s3 #pMove,.scene.s4 #pMove,.scene.s5 #pMove{transform:translate(210px,200px)}
+#pTurn{transition:transform 1.2s ease;transform-box:fill-box;transform-origin:center}
+.scene.s0 #pTurn,.scene.s1 #pTurn,.scene.s2 #pTurn{transform:rotate(0deg)}
+.scene.s3 #pTurn,.scene.s4 #pTurn,.scene.s5 #pTurn{transform:rotate(-45deg)}
+#ring{opacity:0;transition:opacity .9s}
+.scene.s2 #ring,.scene.s3 #ring,.scene.s4 #ring,.scene.s5 #ring{opacity:1}
+#shanGong,#shanQian,#shanHai{opacity:0;transition:opacity .7s}
+.scene.s3 #shanGong,.scene.s4 #shanGong,.scene.s5 #shanGong,
+.scene.s3 #shanQian,.scene.s4 #shanQian,.scene.s5 #shanQian,
+.scene.s3 #shanHai,.scene.s4 #shanHai,.scene.s5 #shanHai{opacity:1}
+.scene.s3 #shanQian,.scene.s4 #shanQian,.scene.s5 #shanQian{animation:blink 1.5s infinite}
+#shanTxtG{opacity:0;transition:opacity .7s .3s}
+.scene.s3 #shanTxtG,.scene.s4 #shanTxtG,.scene.s5 #shanTxtG{opacity:1}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.3}}
+#dim{opacity:0;stroke-dashoffset:170;transition:stroke-dashoffset 1.8s ease .2s,opacity .4s}
+.scene.s4 #dim,.scene.s5 #dim{opacity:1;stroke-dashoffset:0}
+#dot{opacity:0;transition:opacity .4s}
+.scene.s1 #dot,.scene.s2 #dot,.scene.s3 #dot,.scene.s4 #dot,.scene.s5 #dot{opacity:1}
+.scene.s1 #dot{animation:pulse 1.3s infinite}
+@keyframes pulse{0%,100%{r:6}50%{r:10}}
+#deskG rect{transition:stroke .6s,fill .6s}
+.scene.s4 #deskG rect,.scene.s5 #deskG rect{stroke:#B3432B;fill:#F6DFD6;animation:deskBreath 2.2s ease-in-out infinite}
+@keyframes deskBreath{0%,100%{fill:#F6DFD6}50%{fill:#EFC9BC}}
+/* ===== 步骤卡与控制 ===== */
+.stepcard{background:#FFFDF7;border:1px solid #E4D9C2;border-radius:16px;padding:14px 16px;margin-top:12px;min-height:104px}
+.stepcard b{display:block;font-family:Georgia,'Songti SC',serif;font-size:17px;letter-spacing:1px;margin-bottom:6px}
+.stepcard b i{font-style:normal;color:#B3432B;margin-right:6px}
+.stepcard p{font-size:13.5px;line-height:1.85;color:#5A5142}
+.stepcard p b{display:inline;font-size:13.5px;letter-spacing:0}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:14px}
+.ctrl button{border:none;background:#3A3226;color:#F6EFE1;font-family:inherit;font-size:15px;font-weight:700;border-radius:999px;width:46px;height:42px;cursor:pointer}
+.ctrl button:disabled{opacity:.3}
+.dots{display:flex;gap:9px}
+.dots span{width:11px;height:11px;border-radius:50%;background:#D8CBB0;cursor:pointer;transition:background .3s,transform .3s}
+.dots span.on{background:#B3432B;transform:scale(1.25)}
+.row2{display:flex;gap:10px;margin-top:12px}
+.row2 button{flex:1;border:1.5px solid #D8CBB0;background:#FFFDF7;color:#5A5142;font-family:inherit;font-size:13px;font-weight:700;letter-spacing:1px;border-radius:999px;padding:10px 0;cursor:pointer}
+.row2 button.on{background:#3A3226;color:#F6EFE1;border-color:#3A3226}
+.strip{display:flex;border-radius:12px;overflow:hidden;margin-top:14px;font-size:11.5px;font-weight:700;text-align:center;letter-spacing:.5px}
+.strip div{padding:9px 0;flex:1}
+.strip .xu{background:#E8DDC6;color:#5A5142}
+.strip .qian{background:#B3432B;color:#FFF9EC}
+.strip .hai{background:#E8DDC6;color:#5A5142}
+.note{margin-top:14px;font-size:12px;line-height:1.9;color:#8B7E66;text-align:center}
+.note b{color:#B3432B}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>乾山 · 屋里怎么找<sub>西北偏北 307.5°–322.5° · 风水二十四山正中</sub></header>
+  <div class="sum">乾山 = 西北正中 · 五行属金 · 乾卦主<b>权威贵人</b>——布书房、书桌、佛龛常取此位。看完下面五步动画，30 秒学会。</div>
+  <div class="sceneCard">
+    <div class="scene s0" id="scene">
+      <svg viewBox="0 0 420 430" aria-label="室内找乾山演示图">
+        <!-- 房间 -->
+        <rect x="40" y="40" width="340" height="340" rx="6" fill="#FBF6EA" stroke="#D8CBB0" stroke-width="2"/>
+        <!-- 门（下边中） -->
+        <rect x="186" y="372" width="48" height="14" rx="3" fill="#E8DDC6" stroke="#D8CBB0"/>
+        <path d="M186 372 A48 48 0 0 1 234 372" fill="none" stroke="#D8CBB0" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <text x="210" y="408" font-size="11" fill="#8B7E66" text-anchor="middle">门</text>
+        <!-- 沙发（右下角落） -->
+        <rect x="322" y="322" width="48" height="46" rx="8" fill="#E8DDC6" stroke="#D8CBB0"/>
+        <text x="346" y="349" font-size="10" fill="#8B7E66" text-anchor="middle">沙发</text>
+        <!-- 书桌（左上角落＝乾山位示例） -->
+        <g id="deskG"><rect x="46" y="46" width="52" height="38" rx="7" fill="#E8DDC6" stroke="#D8CBB0" stroke-width="1.5"/>
+        <text x="72" y="68" font-size="10" fill="#8B7E66" text-anchor="middle">书桌</text></g>
+        <!-- 罗盘环 -->
+        <g id="ring">
+          <circle cx="210" cy="210" r="140" fill="none" stroke="#D8CBB0" stroke-width="1.5"/>
+          <circle cx="210" cy="210" r="118" fill="none" stroke="#D8CBB0" stroke-width="1" stroke-dasharray="4 4"/>
+          <g id="ticks"></g>
+          <!-- 戌 / 乾 / 亥 三段弧（r124–140） -->
+          <path id="shanGong" d="M80.7 156.4 A140 140 0 0 1 98.9 124.8 L111.6 134.5 A124 124 0 0 0 95.4 162.5 Z" fill="#C9A05A"/>
+          <path id="shanQian" d="M98.9 124.8 A140 140 0 0 1 124.8 98.9 L134.5 111.6 A124 124 0 0 0 111.6 134.5 Z" fill="#B3432B"/>
+          <path id="shanHai" d="M124.8 98.9 A140 140 0 0 1 156.4 80.7 L162.5 95.4 A124 124 0 0 0 134.5 111.6 Z" fill="#C9A05A"/>
+          <g id="shanTxtG" font-family="Georgia,'Songti SC',serif" font-weight="900" text-anchor="middle">
+            <text x="110" y="158" font-size="12" fill="#8B7E66">戌</text>
+            <text x="124" y="144" font-size="13" fill="#B3432B">乾</text>
+            <text x="158" y="116" font-size="12" fill="#8B7E66">亥</text>
+          </g>
+          <!-- 北针（画在环内上段，中心留给人形） -->
+          <line x1="210" y1="132" x2="210" y2="92" stroke="#B3432B" stroke-width="2.5"/>
+          <polygon points="210,80 216,92 204,92" fill="#B3432B"/>
+          <!-- 八方位字 -->
+          <g font-family="Georgia,'Songti SC',serif" font-weight="900" text-anchor="middle">
+            <text x="210" y="56" font-size="15" fill="#3A3226">北</text>
+            <text x="368" y="215" font-size="15" fill="#3A3226">东</text>
+            <text x="210" y="376" font-size="15" fill="#3A3226">南</text>
+            <text x="52" y="215" font-size="15" fill="#3A3226">西</text>
+          </g>
+          <g font-size="10" fill="#A3977E" text-anchor="middle">
+            <text x="316" y="104">东北</text><text x="316" y="316">东南</text><text x="104" y="316">西南</text><text x="104" y="104">西北</text>
+          </g>
+        </g>
+        <!-- 315° 虚线（指向左上墙角书桌） -->
+        <line id="dim" x1="210" y1="200" x2="62" y2="52" stroke="#B3432B" stroke-width="2.5" stroke-dasharray="7 7" stroke-dashoffset="170"/>
+        <!-- 中心点 -->
+        <circle id="dot" cx="210" cy="200" r="6" fill="#B3432B"/>
+        <!-- 人形 -->
+        <g id="pMove" transform="translate(210,352)">
+          <g id="pTurn">
+            <circle cx="0" cy="-27" r="9.5" fill="#3A3226"/>
+            <path d="M-9 -15 Q0 -22 9 -15 L7 2 L-7 2 Z" fill="#3A3226"/>
+            <polygon points="0,-60 -7.5,-45 7.5,-45" fill="#B3432B"/>
+          </g>
+        </g>
+      </svg>
+      <div class="tag" id="tag">屋子中心</div>
+    </div>
+    <div class="stepcard"><b><i id="stepNo">第一幕</i><span id="stepTitle">准备开始</span></b><p id="stepText">动画马上开始：先站到屋子中间，再一步步找到乾山。</p></div>
+    <div class="ctrl">
+      <button id="prev" aria-label="上一步">‹</button>
+      <div class="dots" id="dots"></div>
+      <button id="next" aria-label="下一步">›</button>
+    </div>
+    <div class="row2">
+      <button id="autoBtn" class="on">自动播放：开</button>
+      <button id="replay">↻ 重播</button>
+    </div>
+  </div>
+  <div class="strip">
+    <div class="xu">戌山<br>292.5°–307.5°</div>
+    <div class="qian">乾山<br>307.5°–322.5°</div>
+    <div class="hai">亥山<br>322.5°–337.5°</div>
+  </div>
+  <div class="note">一句话记：<b>307.5–322.5°＝西北正中＝乾山</b> · 坐西北朝东南为「乾山巽向」<br>本页数据依据：风水二十四山每山 15°，乾山居西北三山正中</div>
+</div>
+<script>
+(function(){
+var NS='http://www.w3.org/2000/svg';
+/* 二十四山刻度线 */
+var ticks=document.getElementById('ticks');
+for(var i=0;i<24;i++){
+ var a=i*15*Math.PI/180,r1=(i%6===0)?124:131,r2=140;
+ var l=document.createElementNS(NS,'line');
+ l.setAttribute('x1',(210+r1*Math.sin(a)).toFixed(1));l.setAttribute('y1',(210-r1*Math.cos(a)).toFixed(1));
+ l.setAttribute('x2',(210+r2*Math.sin(a)).toFixed(1));l.setAttribute('y2',(210-r2*Math.cos(a)).toFixed(1));
+ l.setAttribute('stroke',(i%6===0)?'#A3977E':'#D8CBB0');l.setAttribute('stroke-width',(i%6===0)?'2':'1');
+ ticks.appendChild(l);
+}
+var STEPS=[
+ {t:'准备开始',x:'动画马上开始：先站到屋子中间，再一步步找到乾山。',tag:''},
+ {t:'第一步 · 站到屋子正中间',x:'别贴墙、别站角——站到屋子中心（取两条对角线的交点），手机<b>平端</b>在胸前，别斜着拿。',tag:'屋子中心'},
+ {t:'第二步 · 先定正北',x:'打开手机自带「指南针」（华为在工具文件夹，iPhone 在实用工具），平放手心慢慢转，等指针稳住——手机顶边指的就是<b>正北 0°</b>。',tag:'正北 0°'},
+ {t:'第三步 · 向左转 45°',x:'面朝北后<b>向左转 45°</b>（像从 12 点转向 10 点半），这就是西北中心 315°。罗盘上 <b>307.5°–322.5°</b> 这格叫「乾山」，是西北的正中。',tag:'乾山 307.5°–322.5°'},
+ {t:'第四步 · 看你正对哪里',x:'原地别动——你<b>正对的墙面或墙角</b>，就是这间屋的乾山位。布书房、摆书桌、安佛龛朝贵人，就落在这里。',tag:'正对处 ＝ 乾山位'},
+ {t:'第五步 · 懒得算？让 App 代劳',x:'打开「刘大爷每日一卦」→ <b>吉时吉方</b>，罗盘自动跟随手机转向；再点<b>吉方导航</b>，全屏大箭头指哪是哪，走到哪跟到哪。',tag:'App 罗盘 · 自动跟随'}
+];
+var scene=document.getElementById('scene'),tag=document.getElementById('tag');
+var st=document.getElementById('stepTitle'),sx=document.getElementById('stepText'),sn=document.getElementById('stepNo');
+var dots=document.getElementById('dots'),prev=document.getElementById('prev'),next=document.getElementById('next');
+var NO=['第一幕','第二幕','第三幕','第四幕','第五幕','第六幕'];
+var i=0,auto=true,timer=null;
+for(var k=0;k<6;k++){(function(k){var s=document.createElement('span');s.onclick=function(){setAuto(false);go(k)};dots.appendChild(s);})(k);}
+function render(){
+ var ds=dots.children;
+ for(var k=0;k<6;k++)ds[k].className=(k===i)?'on':'';
+ sn.textContent=NO[i];st.textContent=STEPS[i].t;sx.innerHTML=STEPS[i].x;
+ tag.textContent=STEPS[i].tag||STEPS[i-1]&&STEPS[i-1].tag||'';
+ if(STEPS[i].tag){tag.classList.remove('show');void tag.offsetWidth;tag.classList.add('show');}
+ else tag.classList.remove('show');
+ prev.disabled=(i===0);next.disabled=(i===5);
+}
+function go(n){
+ i=n;scene.className='scene s'+n;render();
+ clearTimeout(timer);
+ if(auto&&n<5)timer=setTimeout(function(){go(n+1);},n===0?800:4600);
+}
+function setAuto(v){auto=v;var b=document.getElementById('autoBtn');b.textContent='自动播放：'+(v?'开':'关');b.classList.toggle('on',v);}
+prev.onclick=function(){setAuto(false);if(i>0)go(i-1);};
+next.onclick=function(){setAuto(false);if(i<5)go(i+1);};
+document.getElementById('replay').onclick=function(){setAuto(true);go(0);};
+document.getElementById('autoBtn').onclick=function(){setAuto(!auto);clearTimeout(timer);if(auto&&i<5)timer=setTimeout(function(){go(i+1);},i===0?800:3000);};
+go(0);
+})();
+</script>
+</body>
+</html>
