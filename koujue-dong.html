@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>府上风水口诀 · 动画版</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:#F3ECDD;color:#3A3226;font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;padding:14px 12px calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:center;min-height:100vh}
+.wrap{width:100%;max-width:560px;display:flex;flex-direction:column}
+header{font-family:Georgia,'Songti SC','SimSun',serif;font-weight:900;font-size:22px;letter-spacing:3px;text-align:center;margin:2px 0 2px}
+header sub{display:block;font-family:-apple-system,'PingFang SC',sans-serif;font-weight:600;font-size:12px;letter-spacing:1px;color:#8B7E66;margin-top:5px}
+.bar{height:4px;background:#E4D9C2;border-radius:99px;margin:12px 6px 4px;overflow:hidden}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,#C9A05A,#B3432B);border-radius:99px;transition:width .4s}
+.meta{display:flex;justify-content:center;align-items:center;gap:10px;margin:4px 0 10px;font-size:12.5px;color:#8B7E66}
+.meta .zn{font-family:Georgia,'Songti SC',serif;font-weight:900;color:#3A3226;background:#FFFDF7;border:1px solid #E4D9C2;border-radius:99px;padding:3px 14px;letter-spacing:2px;font-size:14px}
+.card{background:#FFFDF7;border:1px solid #E4D9C2;border-radius:20px;box-shadow:0 6px 20px rgba(58,50,38,.1);overflow:hidden;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lines{padding:16px 18px 6px;text-align:center}
+.lines p{font-family:Georgia,'Songti SC','SimSun',serif;font-weight:600;font-size:19px;letter-spacing:2px;line-height:1.75}
+.lines p .b{color:#B3432B}
+.lines small{display:block;font-family:-apple-system,sans-serif;font-size:11px;color:#B8AB90;letter-spacing:1px;margin-top:2px}
+.stage{padding:2px 10px 8px}
+.stage svg{width:100%;height:auto;display:block}
+.ctrl{display:flex;align-items:center;justify-content:center;gap:14px;margin:14px 0 4px}
+.ctrl button{font:inherit;font-weight:600;font-size:14px;letter-spacing:1px;background:#3A3226;color:#F3ECDD;border:none;border-radius:99px;padding:9px 20px;cursor:pointer}
+.ctrl button.ghost{background:#FFFDF7;color:#3A3226;border:1px solid #D8CBB0}
+.hint{text-align:center;font-size:11.5px;color:#B8AB90;margin-top:2px;letter-spacing:1px}
+.note{margin-top:12px;font-size:11.5px;line-height:1.9;color:#8B7E66;text-align:center}
+.note a{color:#B3432B;text-decoration:none;font-weight:600}
+svg *{transform-box:fill-box;transform-origin:center}
+@keyframes kPulse{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:1;transform:scale(1.05)}}
+@keyframes kFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-9px)}}
+@keyframes kGrow{0%,100%{transform:scale(.9);opacity:.8}50%{transform:scale(1.06);opacity:1}}
+@keyframes kFlow{to{stroke-dashoffset:-64}}
+@keyframes kSway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(7deg)}}
+@keyframes kSX{0%,100%{transform:translateX(0)}42%,58%{transform:translateX(var(--dx,12px))}}
+@keyframes kSY{0%,100%{transform:translateY(0)}42%,58%{transform:translateY(var(--dy,-10px))}}
+@keyframes kWarn{0%,84%,100%{opacity:1}90%,95%{opacity:.2}}
+@keyframes kShow{0%,22%{opacity:0}46%,82%{opacity:1}100%{opacity:0}}
+@keyframes kDrop{0%{transform:translateY(-18px);opacity:0}35%,82%{transform:translateY(0);opacity:1}100%{opacity:0}}
+@keyframes kFlick{0%,100%{opacity:.9}45%{opacity:.45}60%{opacity:.85}80%{opacity:.5}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>府上风水口诀 · 动画版<sub>逐句连播 · 点画面进下一句 · 亦可手动翻</sub></header>
+  <div class="bar"><i id="pg" style="width:0%"></i></div>
+  <div class="meta"><span id="num">1 / 30</span><span class="zn" id="zn">门 · 玄关</span></div>
+  <div class="card" id="card">
+    <div class="lines" id="lines"></div>
+    <div class="stage" id="stage"></div>
+  </div>
+  <div class="ctrl">
+    <button class="ghost" onclick="prev()">‹ 上一句</button>
+    <button id="pb" onclick="toggle()">⏸ 暂停</button>
+    <button class="ghost" onclick="next()">下一句 ›</button>
+  </div>
+  <div class="hint">点画面任意处 · 自动进下一句</div>
+  <div class="note">图文完整版见 <a href="koujue.html">风水口诀页</a> · 逐句动效按府上户型编定 · 采光通风实用为先</div>
+</div>
+<script>
+/* ===== 场景绘制辅助（宣纸风） ===== */
+const P='#FBF6EA',K='#3A3226',Z='#B3432B',G='#61AB83',J='#C9A05A',H='#8B7E66',D='#B8AB90',F='#F3ECDD',E='#E4D9C2';
+const rr=(x,y,w,h,f,rx=5,o='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${o}/>`;
+const ln=(x1,y1,x2,y2,s,w=2,o='')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s}" stroke-width="${w}" ${o}/>`;
+const ci=(cx,cy,r,f,o='')=>`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${f}" ${o}/>`;
+const tx=(x,y,t,s=15,f=K,an='middle',w=600,fw=600,o='')=>`<text x="${x}" y="${y}" font-size="${s}" fill="${f}" text-anchor="${an}" font-weight="${fw}" font-family="Georgia,'Songti SC',serif" letter-spacing="1" ${o}>${t}</text>`;
+const plant=(x,y,s=1)=>`<g transform="translate(${x} ${y}) scale(${s})"><path d="M0 0 C-6 -14 -2 -26 0 -30 C2 -26 6 -14 0 0" fill="${G}" opacity=".92"/><path d="M0 -8 C-10 -12 -14 -22 -13 -27 C-7 -24 -2 -16 0 -8" fill="${G}" opacity=".75"/><path d="M0 -10 C10 -14 14 -24 13 -29 C7 -26 2 -18 0 -10" fill="${G}" opacity=".6"/><rect x="-11" y="-2" width="22" height="13" rx="3" fill="${J}"/><rect x="-13" y="-5" width="26" height="5" rx="2.5" fill="#A88444"/></g>`;
+const flow=(d,c=G,w=2.4,dur=2.2)=>`<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-dasharray="7 7" stroke-linecap="round" style="animation:kFlow ${dur}s linear infinite"/>`;
+const ban=(x1,y1,x2,y2)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${Z}" stroke-width="7" stroke-linecap="round" style="animation:kWarn 2.6s infinite"/>`;
+const ground=()=>ln(30,318,570,318,D,2.5);
+const room=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="none" stroke="${D}" stroke-width="2" stroke-dasharray="3 4" rx="8"/>`;
+/* ===== 30 句场景 ===== */
+const S=[
+{z:'门 · 玄关',t1:'门开喜位气自来',t2:'鞋柜侧立缓冲开',
+svg:ground()+room(40,80,180,220)+`<g style="animation:kSway 3s ease-in-out infinite;transform-origin:130px 200px">${rr(126,86,10,112,J,3)}<path d="M131 198 A86 86 0 0 1 216 199" fill="none" stroke="${Z}" stroke-width="2.4" stroke-dasharray="5 5" opacity=".9"/></g>`+flow('M224 150 C280 140 330 150 388 146')+flow('M224 176 C280 170 330 176 388 174')+flow('M224 202 C280 200 330 206 388 204')+tx(120,58,'气 自 来',13,H)+`<g>${rr(396,130,120,130,F,8,'stroke="'+D+'" stroke-width="2"')}${ln(456,130,456,260,D,1.8)}${ci(440,196,5,'#A88444')}${ci(472,196,5,'#A88444')}${tx(456,296,'鞋柜 · 缓冲',12.5,H)}</g>`+tx(300,52,'门开喜位 · 气从门入',0,)},
+{z:'门 · 玄关',t1:'柜门常闭鞋藏内',t2:'玄关亮净贵自来',
+svg:ground()+`<g>${rr(210,110,180,150,F,10,'stroke="'+D+'" stroke-width="2.5"')}${ln(300,110,300,260,D,2)}<g style="--dx:-9px;animation:kSX 3.6s ease-in-out infinite">${rr(214,116,80,64,'#EFE5CF',4,'stroke="'+D+'"')}</g><g style="--dx:9px;animation:kSX 3.6s ease-in-out infinite">${rr(306,116,80,64,'#EFE5CF',4,'stroke="'+D+'"')}</g>${ci(288,148,5,'#A88444')}${ci(312,148,5,'#A88444')}${tx(300,300,'鞋入柜 · 门常闭',13.5,H)}</g>`+`<g style="animation:kPulse 3s ease-in-out infinite">${ln(300,58,300,92,K,3)}<circle cx="300" cy="96" r="10" fill="${J}" opacity=".85"/><circle cx="300" cy="96" r="19" fill="${J}" opacity=".3"/></g>`+tx(300,38,'灯亮 · 柜净 · 贵气藏',13,H)},
+{z:'门 · 玄关',t1:'露鞋迎客气最坏',t2:'镜莫照门莫照床',bad:1,
+svg:ground()+rr(40,120,110,120,F,8,'stroke="'+D+'" stroke-width="2"')+ln(95,120,95,240,D,1.6)+`<g style="animation:kDrop 3s ease-in-out infinite">${rr(150,268,44,16,'#C7B697',4)}</g><g style="animation:kDrop 3s .5s ease-in-out infinite">${rr(206,268,40,15,'#C7B697',4)}</g><g style="animation:kDrop 3s 1s ease-in-out infinite">${rr(258,268,42,16,'#C7B697',4)}</g>`+tx(95,104,'浊气迎客',13,Z)+`<g style="animation:kWarn 2.6s infinite">${rr(392,96,110,168,`#EDE3CB`,8,'stroke="'+D+'" stroke-width="2"')}<ellipse cx="447" cy="180" rx="38" ry="62" fill="none" stroke="${J}" stroke-width="4"/></g>`+ban(380,84,520,286)+tx(447,296,'镜 照 门',13,Z)+flow('M170 200 C220 210 260 206 300 214',' #A79B84',2,3)},
+{z:'客厅',t1:'围合沙发聚气场',t2:'电视贴墙稳当当',
+svg:ground()+rr(80,96,120,26,F,7,'stroke="'+D+'" stroke-width="2"')+tx(140,88,'电视柜 · 贴墙',12,H)+`<ellipse cx="300" cy="228" rx="150" ry="72" fill="none" stroke="${G}" stroke-width="2.5" stroke-dasharray="8 8" style="animation:kPulse 3.4s ease-in-out infinite"/>`+rr(160,220,44,52,F,14,'stroke="'+D+'" stroke-width="2.2"')+rr(396,220,44,52,F,14,'stroke="'+D+'" stroke-width="2.2"')+rr(220,282,160,30,F,12,'stroke="'+D+'" stroke-width="2.2"')+tx(300,64,'围 合 · 气 聚',14,H)+flow('M300 190 m-120 0 a120 52 0 1 0 120 -52 a120 52 0 1 0 -120 52')},
+{z:'客厅',t1:'进门斜角明财位',t2:'宜亮宜净宜绿植',
+svg:ground()+`<g style="animation:kPulse 3.4s ease-in-out infinite">${ci(420,210,86,J,opacity_o('.22'))}${ci(420,210,52,J,opacity_o('.3'))}</g>`+plant(420,266,1.15)+`<g style="animation:kFloat 3.2s ease-in-out infinite">${ci(368,178,15,J,'stroke="#A88444" stroke-width="2"')}${tx(368,184,'财',15,K)}</g><g style="animation:kFloat 3.2s .7s ease-in-out infinite">${ci(476,170,13,J,'stroke="#A88444" stroke-width="2"')}${tx(476,176,'财',13,K)}</g>`+tx(420,110,'明 财 位',15,K)+tx(300,320,'进门斜对角 · 亮 · 净 · 绿',13.5,H)+room(350,140,150,150)},
+{z:'客厅',t1:'沙发背后要有靠',t2:'矮柜绿植补空档',
+svg:ground()+`<g style="animation:kSX 3.4s ease-in-out infinite;--dx:16px">${rr(170,180,210,66,F,16,'stroke="'+D+'" stroke-width="2.4"')}${rr(158,168,26,88,F,10,'stroke="'+D+'" stroke-width="2.4"')}</g>`+`<g style="animation:kSX 3.4s 1.1s ease-in-out infinite;--dx:-10px">${rr(384,150,96,58,'#EFE5CF',7,'stroke="'+D+'" stroke-width="2.2"')}${ln(432,150,432,208,D,1.6)}</g>`+plant(508,250,.9)+tx(280,300,'沙发有靠 · 矮柜补山',13.5,H)+tx(300,70,'背 有 实 靠',15,K)},
+{z:'客厅',t1:'财位一灰财不驻',t2:'莫堆杂物莫遮光',bad:1,
+svg:ground()+room(360,130,160,160)+`<g style="animation:kWarn 2.8s infinite">${rr(388,238,52,44,'#CBB98F',6)}${rr(408,206,46,34,'#D8C9A2',6)}${rr(394,178,38,30,'#D8C9A2',6)}</g>`+tx(430,316,'杂物 堆财位',12.5,Z)+`<g style="animation:kFadeIn 3.8s infinite">${ci(300,190,16,J,'stroke="#A88444" stroke-width="2"')}${tx(300,196,'财',14,K)}</g>`+flow('M330 190 C390 186 430 182 470 176','#A79B84',2,3)+ban(340,120,520,300)+tx(300,70,'堆灰遮光 · 财气不驻',14,Z)},
+{z:'主卧',t1:'床头靠墙避飘窗',t2:'东北书桌沾文昌',
+svg:ground()+ln(80,120,80,300,D,2.5)+`<g>${rr(96,150,120,92,F,12,'stroke="'+D+'" stroke-width="2.4"')}${rr(88,138,22,116,F,9,'stroke="'+D+'" stroke-width="2.4"')}${rr(112,158,34,24,'#EFE5CF',5)}</g>`+`<g>${rr(330,196,120,58,'#EFE5CF',7,'stroke="'+D+'" stroke-width="2.2"')}${ln(390,196,390,254,D,1.6)}<g style="animation:kFloat 3s ease-in-out infinite">${rr(360,158,26,34,'#FFFDF7',3,'stroke="'+J+'" stroke-width="2"')}${ln(373,166,373,182,J,3)}</g></g>`+tx(396,134,'书桌 · 东北',12.5,H)+`<g style="animation:kPulse 3s ease-in-out infinite">${ci(470,168,5,J)}${ci(486,150,4,J)}${ci(500,178,3.5,J)}</g>`+tx(300,70,'床头靠墙 · 书桌借文气',14,K)},
+{z:'主卧',t1:'主卧居艮藏文气',t2:'睡稳事业自然旺',
+svg:ground()+tx(150,220,'艮',110,D,'middle',900)+rr(300,196,150,96,F,14,'stroke="'+D+'" stroke-width="2.4"')+rr(292,182,24,124,F,10,'stroke="'+D+'" stroke-width="2.4"')+`<g style="animation:kFloat 3.4s ease-in-out infinite">${tx(392,120,'Z',26,H)}</g><g style="animation:kFloat 3.4s .6s ease-in-out infinite">${tx(430,92,'Z',20,D)}</g><g style="animation:kFloat 3.4s 1.2s ease-in-out infinite">${tx(462,70,'Z',15,D)}</g>`+`<path d="M470 60 a26 26 0 1 0 30 34 a22 22 0 1 1 -30 -34" fill="${J}" opacity=".8" style="animation:kPulse 4s ease-in-out infinite"/>`+tx(360,320,'安睡 · 文气养人',13.5,H)},
+{z:'主卧',t1:'镜不对床门不冲',t2:'横梁压顶莫在床',bad:1,
+svg:ground()+rr(200,200,180,100,F,14,'stroke="'+D+'" stroke-width="2.4"')+rr(190,188,26,124,F,10,'stroke="'+D+'" stroke-width="2.4"')+`<g style="animation:kWarn 2.6s infinite">${rr(240,58,140,26,'#CBB98F',4,'stroke="'+Z+'" stroke-width="2"')}${tx(310,50,'横梁',13,Z)}</g>`+`<g style="animation:kWarn 2.6s .9s infinite">${rr(430,180,72,110,'#EDE3CB',8,'stroke="'+D+'" stroke-width="2"')}<ellipse cx="466" cy="235" rx="25" ry="42" fill="none" stroke="${J}" stroke-width="3.6"/></g>`+ban(424,168,510,300)+tx(300,330,'镜不对床 · 梁莫压床',14,Z)},
+{z:'次卧',t1:'次卧居乾尊位上',t2:'老人常住最稳当',
+svg:ground()+tx(300,214,'乾',112,D,'middle',900)+rr(170,196,150,96,F,14,'stroke="'+D+'" stroke-width="2.4"')+rr(162,182,24,124,F,10,'stroke="'+D+'" stroke-width="2.4"')+`<g style="animation:kPulse 3.6s ease-in-out infinite">${ci(430,160,34,'none','stroke="'+J+'" stroke-width="3"')}${ln(430,126,430,150,J,3.6)}${ln(430,178,430,194,J,3.6)}${ln(400,160,414,160,J,3.6)}${ln(446,160,460,160,J,3.6)}</g>`+tx(430,226,'金属圆钟',12.5,H)+tx(300,320,'乾位洁净 · 尊贵稳当',13.5,H)},
+{z:'次卧',t1:'床头靠东两头让',t2:'乾位洁净贵气藏',
+svg:ground()+`<g style="animation:kSX 3.4s ease-in-out infinite;--dx:34px">${rr(160,196,140,92,F,12,'stroke="'+D+'" stroke-width="2.4"')}${rr(148,184,22,116,F,9,'stroke="'+D+'" stroke-width="2.4"')}</g>`+tx(430,180,'东',58,J,'middle',900)+`<g style="animation:kPulse 3s ease-in-out infinite">${ci(430,226,26,'none','stroke="'+J+'" stroke-width="2.5" stroke-dasharray="6 6"')}</g>`+tx(300,92,'床头 转 靠 东墙',14.5,K)+tx(300,320,'北避飘窗 · 南避厕墙',13.5,H)},
+{z:'次卧',t1:'北有飘窗南有厕',t2:'两墙莫贴床头旁',bad:1,
+svg:ground()+room(110,90,380,220)+rr(150,66,110,26,F,6,'stroke="'+D+'" stroke-width="2" stroke-dasharray="4 3"')+tx(205,58,'飘窗',12,H)+`<g style="animation:kWarn 2.8s infinite">${rr(150,124,110,26,Z,'','opacity=".18" rx="6"')}${ln(150,124,260,124,Z,2)}</g>`+rr(300,196,140,86,F,12,'stroke="'+D+'" stroke-width="2.4"')+rr(292,184,24,110,F,9,'stroke="'+D+'" stroke-width="2.4"')+`<g style="animation:kWarn 2.8s 1.2s infinite">${rr(150,288,110,26,Z,'','opacity=".18" rx="6"')}${tx(205,306,'厕所墙',12,Z)}</g>`+tx(300,350,'床头居中 · 两头皆让',13.5,Z)},
+{z:'厨房',t1:'灶靠实墙家有靠',t2:'水灶留距不打闹',
+svg:ground()+ln(60,110,60,300,D,3)+rr(76,200,96,64,'#EFE5CF',7,'stroke="'+D+'" stroke-width="2.2"')+`<g style="animation:kFlick 1.8s ease-in-out infinite"><path d="M112 226 C104 214 108 204 116 196 C124 206 126 216 118 226 Z" fill="${Z}" opacity=".85"/></g>`+tx(124,286,'灶 · 靠实墙',12.5,H)+rr(258,200,90,58,'#EDEAE2',7,'stroke="'+D+'" stroke-width="2.2"')+`<path d="M282 224 q6 -8 0 -14 q-8 -6 -2 -14" fill="none" stroke="${G}" stroke-width="2.4" style="animation:kFloat 2.6s ease-in-out infinite"/>`+tx(303,286,'水槽',12.5,H)+`<g>${ln(200,232,240,232,J,2.4,'stroke-dasharray="4 4"')}${tx(220,222,'留距',12,J)}</g>`+tx(300,70,'灶有靠 · 水火不贴',14.5,K)},
+{z:'厨房',t1:'刀剪藏进抽屉里',t2:'台面干爽金位保',
+svg:ground()+rr(150,190,300,30,'#EFE5CF',6,'stroke="'+D+'" stroke-width="2"')+`<g style="animation:kSY 3.4s ease-in-out infinite;--dy:26px">${rr(230,222,140,34,'#E2D5B8',5,'stroke="'+D+'" stroke-width="2"')}${ci(300,239,5,'#A88444')}</g>`+`<g style="animation:kSY 3.4s ease-in-out infinite;--dy:26px"><g transform="rotate(40 200 160)">${rr(192,130,10,54,'#C7B697',4)}</g><g transform="rotate(-30 246 156)">${rr(240,132,10,50,'#C7B697',4)}</g></g>`+tx(300,318,'刀剪入屉 · 台面净',13.5,H)+tx(300,70,'金 位 干 爽',14.5,K)},
+{z:'厨房',t1:'刀剪莫放台面上',t2:'米面受潮金位伤',bad:1,
+svg:ground()+rr(150,200,300,30,'#EFE5CF',6,'stroke="'+D+'" stroke-width="2"')+`<g style="animation:kWarn 2.6s infinite"><g transform="rotate(52 210 176)">${rr(202,148,10,52,'#B3A487',4)}</g><g transform="rotate(-38 260 172)">${rr(252,146,10,50,'#B3A487',4)}</g></g>`+ban(180,130,300,220)+`<g>${rr(360,192,60,44,'#E2D5B8',6,'stroke="'+D+'" stroke-width="2"')}${tx(390,220,'米',16,H)}</g>`+`<path d="M366 250 q8 10 0 20 q-8 10 0 20" fill="none" stroke="${G}" stroke-width="2.4" style="animation:kFloat 2.8s ease-in-out infinite"/>`+tx(300,330,'明刀明剪 · 潮气伤金',14,Z)},
+{z:'厕所',t1:'厕所居中净为要',t2:'门要常闭盖常合',
+svg:ground()+`<g style="animation:kSX 3.6s ease-in-out infinite;--dx:-14px">${rr(210,110,90,150,F,9,'stroke="'+D+'" stroke-width="2.4"')}${ci(226,185,4.5,J)}</g><g style="animation:kSX 3.6s ease-in-out infinite;--dx:14px">${rr(300,110,90,150,F,9,'stroke="'+D+'" stroke-width="2.4"')}${ci(374,185,4.5,J)}</g>`+rr(430,210,64,86,'#EDEAE2',8,'stroke="'+D+'" stroke-width="2.2"')+`<g style="animation:kSY 3.4s ease-in-out infinite;--dy:14px">${rr(430,206,64,12,'#D8CBB0',5)}</g>`+`<g style="animation:kPulse 3s ease-in-out infinite">${ci(470,150,17,'none','stroke="'+G+'" stroke-width="3.4"')}<path d="M462 150 l6 7 l12 -14" fill="none" stroke="${G}" stroke-width="3.6" stroke-linecap="round"/></g>`+tx(300,318,'门闭 · 盖合 · 气不浊',13.5,H)},
+{z:'厕所',t1:'绿萝一盆化浊气',t2:'宅心干净百病消',
+svg:ground()+`<g style="animation:kGrow 3.4s ease-in-out infinite">${plant(300,278,1.5)}</g>`+`<path d="M210 190 q-20 -26 6 -44 q-24 -18 -2 -36" fill="none" stroke="#A79B84" stroke-width="2.4" stroke-dasharray="6 7" opacity=".8" style="animation:kFadeIn 3.4s infinite"/>`+`<path d="M398 196 q22 -24 -4 -42 q26 -18 6 -38" fill="none" stroke="#A79B84" stroke-width="2.4" stroke-dasharray="6 7" opacity=".8" style="animation:kFadeIn 3.4s 1.2s infinite"/>`+tx(300,96,'浊气渐化 · 宅心转净',14.5,K)+tx(300,322,'绿萝一盆 · 清气自生',13.5,H)},
+{z:'厕所',t1:'污物堆积宅心伤',t2:'地面湿滑浊气涨',bad:1,
+svg:ground()+rr(190,140,220,150,F,12,'stroke="'+D+'" stroke-width="2.4"')+`<g style="animation:kWarn 2.6s infinite">${ci(260,200,12,'#B9AC92')}${ci(300,230,16,'#B9AC92')}${ci(345,196,10,'#B9AC92')}</g>`+`<path d="M220 288 q14 -12 28 0 q14 12 28 0 q14 -12 28 0 q14 12 28 0" fill="none" stroke="${G}" stroke-width="2.6" style="animation:kFlick 3s ease-in-out infinite"/>`+tx(300,96,'宅 心 宜 净',15,Z)+tx(300,326,'污积湿滑 · 浊气上涨',13.5,Z)},
+{z:'餐厅',t1:'餐桌居坤一家圆',t2:'饭香家顺万事圆',
+svg:ground()+ci(300,212,86,F,'stroke="'+D+'" stroke-width="2.6"')+rr(214,286,40,18,F,7,'stroke="'+D+'" stroke-width="2"')+rr(346,286,40,18,F,7,'stroke="'+D+'" stroke-width="2"')+`<g style="animation:kFloat 3s ease-in-out infinite"><path d="M286 128 q-8 -14 0 -26 q8 -12 0 -24" fill="none" stroke="${H}" stroke-width="2.4" stroke-dasharray="5 6"/></g><g style="animation:kFloat 3s .7s ease-in-out infinite"><path d="M300 132 q-8 -14 0 -26 q8 -12 0 -24" fill="none" stroke="${H}" stroke-width="2.4" stroke-dasharray="5 6"/></g><g style="animation:kFloat 3s 1.4s ease-in-out infinite"><path d="M314 128 q-8 -14 0 -26 q8 -12 0 -24" fill="none" stroke="${H}" stroke-width="2.4" stroke-dasharray="5 6"/></g>`+tx(300,322,'圆桌一家 · 饭香事圆',13.5,H)},
+{z:'餐厅',t1:'错开一尺自然安',t2:'灯光暖处饭更香',
+svg:ground()+ci(300,210,80,F,'stroke="'+D+'" stroke-width="2.6"')+`<g style="animation:kSX 3.4s ease-in-out infinite;--dx:-22px">${rr(150,190,38,46,F,10,'stroke="'+D+'" stroke-width="2.2"')}</g>`+rr(408,190,38,46,F,10,'stroke="'+D+'" stroke-width="2.2"')+`<g style="animation:kPulse 3.2s ease-in-out infinite">${ln(300,52,300,92,K,3)}${ci(300,104,22,J,opacity_o('.34'))}${ci(300,104,11,J,opacity_o('.6'))}</g>`+tx(300,322,'椅错一尺 · 灯暖饭香',13.5,H)},
+{z:'餐厅',t1:'餐椅莫与门直冲',t2:'正对厕所更不当',bad:1,
+svg:ground()+rr(60,140,26,110,F,8,'stroke="'+D+'" stroke-width="2.4"')+`<path d="M100 250 A96 96 0 0 1 196 154" fill="none" stroke="${Z}" stroke-width="2.4" stroke-dasharray="5 5"/>`+flow('M120 210 C180 200 240 208 300 204',Z,2.6,1.8)+rr(310,182,44,52,F,12,'stroke="'+D+'" stroke-width="2.4"')+tx(332,318,'餐椅',12.5,H)+ban(296,168,380,250)+tx(300,70,'门气直冲 · 椅莫当道',14.5,Z)},
+{z:'阳台',t1:'东列窄廊生气道',t2:'北段绿植聚生气',
+svg:ground()+room(210,66,180,240)+`<g style="animation:kGrow 3.6s ease-in-out infinite">${plant(262,190,1)}</g><g style="animation:kGrow 3.6s .8s ease-in-out infinite">${plant(330,190,1)}</g>`+flow('M300 300 C300 250 300 200 300 140')+tx(300,52,'生 气 廊',15,K)+tx(300,336,'两盆厚叶 · 窄廊聚气',13.5,H)},
+{z:'阳台',t1:'通透干净福来到',t2:'洗衣机各归其位',
+svg:ground()+room(210,66,180,240)+`<g style="animation:kPulse 3.6s ease-in-out infinite"><path d="M236 100 L286 150 M236 130 L276 170 M320 100 L370 150" stroke="${J}" stroke-width="3" stroke-linecap="round" opacity=".7"/></g>`+`<g style="animation:kShow 4.4s infinite">${tx(300,208,'福',74,J,'middle',900)}</g>`+rr(232,262,64,44,'#EDEAE2',7,'stroke="'+D+'" stroke-width="2.2"')+ci(264,284,13,'none','stroke="'+D+'" stroke-width="2.2"')+tx(300,336,'阳光通透 · 各归其位',13.5,H)},
+{z:'阳台',t1:'杂物一堵气就断',t2:'窄廊堆箱气不长',bad:1,
+svg:ground()+room(210,66,180,240)+flow('M300 300 C300 276 300 262 300 246')+`<g style="animation:kWarn 2.8s infinite">${rr(258,196,56,42,'#CBB98F',6)}${rr(280,164,48,36,'#D8C9A2',6)}${rr(268,132,40,34,'#D8C9A2',6)}</g>`+flow('M300 110 C300 96 300 86 300 74','#A79B84',2.2,2.6)+ci(300,122,5,Z)+tx(300,336,'杂物一堵 · 生气即断',13.5,Z)+tx(300,52,'窄 廊 忌 堵',15,Z)},
+{z:'窗 · 飘窗',t1:'南窗明亮纳阳气',t2:'窗明几净名声起',
+svg:ground()+rr(170,80,260,200,F,10,'stroke="'+D+'" stroke-width="3"')+ln(300,80,300,280,D,2.4)+`<g style="animation:kPulse 3.4s ease-in-out infinite"><path d="M190 110 L262 190 M190 160 L244 222 M410 110 L338 190 M410 160 L356 222" stroke="${J}" stroke-width="3.4" stroke-linecap="round" opacity=".75"/></g>`+tx(300,330,'阳气入室 · 名声自起',13.5,H)+tx(300,58,'窗 明 净 几',15,K)},
+{z:'窗 · 飘窗',t1:'飘窗坐垫小绿意',t2:'窗帘常开迎晨曦',
+svg:ground()+rr(150,100,300,180,F,10,'stroke="'+D+'" stroke-width="3"')+`<g style="animation:kSX 3.4s ease-in-out infinite;--dx:-26px">${rr(150,88,34,206,'#E8DCC2',8,'stroke="'+D+'" stroke-width="2"')}</g><g style="animation:kSX 3.4s ease-in-out infinite;--dx:26px">${rr(416,88,34,206,'#E8DCC2',8,'stroke="'+D+'" stroke-width="2"')}</g>`+`<g style="animation:kSY 3.2s ease-in-out infinite;--dy:-8px">${rr(250,150,100,44,'#D8AFA0',16,'opacity=".9"')}</g>`+plant(410,196,.85)+tx(300,330,'帘开 · 垫软 · 绿意点缀',13.5,H)},
+{z:'窗 · 飘窗',t1:'窗台堆灰名声滞',t2:'窗前杂物遮光忌',bad:1,
+svg:ground()+rr(170,80,260,200,F,10,'stroke="'+D+'" stroke-width="3"')+ln(300,80,300,280,D,2.4)+`<g style="animation:kWarn 2.6s infinite">${ci(230,262,7,'#B9AC92')}${ci(252,256,5,'#B9AC92')}${ci(340,260,8,'#B9AC92')}</g>`+rr(250,210,64,52,'#CBB98F',6,'stroke="'+Z+'" stroke-width="2"')+tx(282,242,'箱',14,H)+flow('M190 130 L250 180','#A79B84',2.2,3)+ban(180,300,430,300)+tx(300,58,'遮光堆灰 · 气滞名滞',15,Z)},
+{z:'镜子',t1:'镜藏柜内或侧墙',t2:'用完即收最妥当',
+svg:ground()+rr(170,120,260,170,F,12,'stroke="'+D+'" stroke-width="2.6"')+ln(300,120,300,290,D,2)+`<g style="animation:kSX 3.8s ease-in-out infinite;--dx:96px">${rr(180,150,90,110,'#EDE3CB',7,'stroke="'+D+'" stroke-width="2"')}<ellipse cx="225" cy="205" rx="30" ry="46" fill="none" stroke="${J}" stroke-width="3.6"/></g>`+`<g style="animation:kPulse 3s ease-in-out infinite">${ci(300,336,0,'none')}<path d="M282 318 l12 12 l24 -26" fill="none" stroke="${G}" stroke-width="4.5" stroke-linecap="round"/></g>`+tx(300,96,'镜 入 柜 · 门 即 合',15,K)},
+{z:'镜子',t1:'镜不对门不对床',t2:'镜照灶台火气旺',bad:1,
+svg:ground()+`<g style="animation:kWarn 2.8s infinite">${rr(244,96,112,150,'#EDE3CB',9,'stroke="'+D+'" stroke-width="2.4"')}<ellipse cx="300" cy="171" rx="40" ry="60" fill="none" stroke="${J}" stroke-width="4"/></g>`+ban(230,84,370,262)+tx(150,120,'门',22,Z,'middle',900)+tx(150,220,'床',22,Z,'middle',900)+tx(450,120,'灶',22,Z,'middle',900)+ban(130,96,172,132)+ban(130,196,172,232)+ban(430,96,472,132)+tx(300,334,'三不对：门 · 床 · 灶',14,Z)}
+];
+function opacity_o(v){return `opacity="${v}"`}
+/* ===== 播放器 ===== */
+const zn=document.getElementById('zn'),num=document.getElementById('num'),pg=document.getElementById('pg'),
+lines=document.getElementById('lines'),stage=document.getElementById('stage'),card=document.getElementById('card'),pb=document.getElementById('pb');
+let i=0,timer=null,playing=true;
+function render(){
+  const s=S[i];
+  zn.textContent=s.z;
+  num.textContent=(i+1)+' / '+S.length;
+  pg.style.width=((i+1)/S.length*100)+'%';
+  lines.innerHTML=`<p class="${s.bad?'b':''}">「${s.t1}」</p><p class="${s.bad?'b':''}">「${s.t2}」</p><small>${s.bad?'⚠ 朱砂警示句 · 莫如此摆':'✓ 该做句 · 照此摆放'}</small>`;
+  stage.innerHTML=`<svg viewBox="0 0 600 360" role="img" aria-label="${s.t1}${s.t2}">${s.svg}</svg>`;
+}
+function next(){i=(i+1)%S.length;render();rearm()}
+function prev(){i=(i-1+S.length)%S.length;render();rearm()}
+function rearm(){if(playing){clearInterval(timer);timer=setInterval(()=>{i=(i+1)%S.length;render()},4200)}}
+function toggle(){playing=!playing;pb.textContent=playing?'⏸ 暂停':'▶ 连播';if(playing)rearm();else clearInterval(timer)}
+card.addEventListener('click',()=>next());
+let sx=0;card.addEventListener('touchstart',e=>{sx=e.touches[0].clientX},{passive:true});
+card.addEventListener('touchend',e=>{const dx=e.changedTouches[0].clientX-sx;if(dx<-40)next();else if(dx>40)prev()},{passive:true});
+render();rearm();
+</script>
+</body>
+</html>
